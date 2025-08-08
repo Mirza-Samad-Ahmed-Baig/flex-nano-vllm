@@ -168,19 +168,6 @@ class Inference:
         )
         return self.model.lm_head(outputs.last_hidden_state[:, logits_to_keep, :])
 
-        """
-        outputs = self.model(
-            input_ids=input_ids,
-            position_ids=input_pos + 1, # NOTE: gemma2 uses 1-based position ids
-            logits_to_keep=logits_to_keep,
-            flex_attn_block_mask=mask,
-            flex_attn_input_pos=input_pos,
-            flex_attn_batch_idx=batch_idx_tensor,
-            flex_attn_kernel_options=self.kernel_options | {'FORCE_USE_FLEX_ATTENTION': True}, # NOTE: force torch compile to not use flash decoding code path
-        )
-        return outputs.logits
-        """
-
     def prefill_sequences(self, sequences: list[Sequence]) -> torch.Tensor:
         input_ids = torch.cat([seq.total_token_ids for seq in sequences], dim=0)
         input_pos = torch.cat([torch.arange(seq.total_length, dtype=torch.long) for seq in sequences], dim=0)
